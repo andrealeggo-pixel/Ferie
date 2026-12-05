@@ -3,8 +3,14 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<meta name="theme-color" content="#F7F7F5">
+<meta name="theme-color" content="#1FA971">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Ferie">
 <title>Ferie — Tracker personale</title>
+<link id="appIconLink" rel="icon" type="image/png" href="">
+<link id="appleIconLink" rel="apple-touch-icon" href="">
+<link id="manifestLink" rel="manifest" href="">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -44,7 +50,7 @@ body{
   -webkit-font-smoothing:antialiased;
 }
 button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
-input,textarea{font-family:inherit;font-size:inherit;color:inherit}
+input,textarea,select{font-family:inherit;font-size:inherit;color:inherit}
 
 .app{max-width:640px;margin:0 auto;padding:0 16px 110px}
 
@@ -249,6 +255,39 @@ mark{background:var(--yellow-soft);color:inherit;border-radius:3px;padding:0 1px
 .set-row .backup-meta.warn{color:#B26A00}
 .quota-input{width:76px;text-align:center;font-weight:700;font-size:16px;padding:9px 6px;border:1.5px solid var(--line);border-radius:12px;outline:none;transition:border-color .15s}
 .quota-input:focus{border-color:var(--accent)}
+
+.pdf-controls{display:flex;align-items:center;gap:12px;flex-shrink:0}
+.pdf-flag-wrap{display:flex;align-items:center;gap:7px;font-size:13px;font-weight:700;color:var(--ink-2);cursor:pointer;user-select:none}
+
+/* ---------- Quick text import ---------- */
+.qi-controls{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
+@media(max-width:440px){.qi-controls{grid-template-columns:1fr}}
+.qi-field label{display:block;font-size:11.5px;font-weight:700;color:var(--ink-2);margin-bottom:5px}
+.qi-select,.qi-input{
+  width:100%;padding:9px 11px;border-radius:11px;border:1.5px solid var(--line);
+  background:var(--surface);font-size:13.5px;font-weight:600;outline:none;
+}
+.qi-select:focus,.qi-input:focus,.qi-textarea:focus{border-color:var(--accent)}
+.qi-textarea{
+  width:100%;min-height:92px;resize:vertical;padding:11px 13px;border-radius:13px;
+  border:1.5px solid var(--line);background:#FAFBF9;font-size:13.5px;line-height:1.45;outline:none;
+}
+.qi-hint{font-size:11.5px;color:var(--ink-3);margin:6px 0 11px}
+.qi-actions{display:flex;flex-wrap:wrap;gap:8px}
+.qi-actions .btn{flex:1;min-width:140px;padding:10px 14px;font-size:13px}
+.qi-preview{
+  margin-top:12px;border:1px solid var(--line);background:#FAFAF8;border-radius:14px;padding:12px;
+}
+.qi-preview-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.qi-badge{font-size:11.5px;font-weight:700;padding:3px 9px;border-radius:999px;background:var(--green-soft);color:var(--green)}
+.qi-badge.warn{background:var(--yellow-soft);color:#8A5A00}
+.qi-badge.err{background:var(--red-soft);color:var(--red)}
+.qi-dates-list{display:flex;flex-wrap:wrap;gap:6px;max-height:140px;overflow-y:auto;padding:2px 0}
+.qi-date-chip{font-size:11.5px;font-weight:600;padding:3px 8px;border-radius:8px;background:var(--surface);border:1px solid var(--line);color:var(--ink)}
+.qi-date-chip.dup{border-color:var(--yellow);background:var(--yellow-soft);color:#6E4900}
+.qi-conflict-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:10px 0 6px;padding:9px 11px;border-radius:11px;background:var(--yellow-soft);font-size:12px;color:#6E4900;font-weight:600}
+.qi-conflict-row select{padding:5px 8px;border-radius:8px;border:1px solid rgba(138,90,0,.35);background:#fff;font-size:12px;font-weight:700;color:var(--ink)}
+.qi-errors{margin-top:8px;font-size:11.5px;color:var(--red);background:var(--red-soft);padding:8px 10px;border-radius:10px}
 
 /* ---------- Buttons ---------- */
 .btn{
@@ -490,9 +529,15 @@ mark{background:var(--yellow-soft);color:inherit;border-radius:3px;padding:0 1px
       <div class="set-row">
         <div>
           <div class="lbl">Esporta PDF</div>
-          <div class="sub">Report dell’anno: ferie, malattie, feste americane e note</div>
+          <div class="sub" id="pdfSubLabel">Report dell’anno: ferie, malattie, feste americane e note</div>
         </div>
-        <button class="btn btn-primary" data-action="export-pdf" style="padding:10px 16px;font-size:13px">PDF</button>
+        <div class="pdf-controls">
+          <label class="pdf-flag-wrap" title="Se attivo include le note nel PDF">
+            <input type="checkbox" id="pdfIncludeNotes" checked style="width:16px;height:16px;accent-color:var(--accent)">
+            <span>Note</span>
+          </label>
+          <button class="btn btn-primary" data-action="export-pdf" style="padding:10px 16px;font-size:13px">PDF</button>
+        </div>
       </div>
       <div class="set-row">
         <div>
@@ -509,6 +554,43 @@ mark{background:var(--yellow-soft);color:inherit;border-radius:3px;padding:0 1px
         </div>
         <label class="btn btn-ghost" style="padding:10px 16px;font-size:13px;cursor:pointer">Importa<input type="file" id="importFile" accept=".json,application/json" style="display:none"></label>
       </div>
+    </div>
+
+    <!-- Importazione rapida testuale (prima della zona pericolo) -->
+    <div class="set-card" id="quickImportCard">
+      <h2>Importazione rapida date</h2>
+      <div class="qi-controls">
+        <div class="qi-field">
+          <label for="qiYearInput">Anno di riferimento</label>
+          <input type="number" id="qiYearInput" class="qi-input" min="1990" max="2099" value="2026">
+        </div>
+        <div class="qi-field">
+          <label for="qiTypeSelect">Tipo di voce</label>
+          <select id="qiTypeSelect" class="qi-select">
+            <option value="f">Ferie</option>
+            <option value="m">Malattia</option>
+            <option value="fa">Festa americana</option>
+            <option value="n">Nota</option>
+          </select>
+        </div>
+      </div>
+      <div class="qi-field" style="margin-bottom:8px">
+        <label for="qiText">Elenco date o intervalli</label>
+        <textarea id="qiText" class="qi-textarea" placeholder="Esempi:&#10;23 ottobre, 24 ottobre, 25 ottobre&#10;3-4 novembre&#10;12-15/10"></textarea>
+      </div>
+      <div class="qi-field" id="qiNoteRow" style="display:none;margin-bottom:8px">
+        <label for="qiNoteText">Testo nota (opzionale)</label>
+        <input type="text" id="qiNoteText" class="qi-input" placeholder="Es. Recupero o nota rapida…">
+      </div>
+      <div class="qi-hint">Formati accettati: <code>23 ottobre</code>, <code>23/10</code>, <code>23-10</code>, <code>3-4 novembre</code>, <code>12-15/10</code>, <code>2025-10-23</code> (separati da virgola, a capo o <code>;</code>).</div>
+      <div class="qi-actions">
+        <button type="button" class="btn btn-ghost" data-action="qi-preview">Analizza anteprima</button>
+        <button type="button" class="btn btn-primary" data-action="qi-apply" id="qiApplyBtn" disabled>Conferma e carica</button>
+      </div>
+      <div class="qi-actions" id="qiUndoWrap" style="display:none;margin-top:8px">
+        <button type="button" class="btn btn-ghost" data-action="qi-undo" id="qiUndoBtn">Annulla ultimo import</button>
+      </div>
+      <div id="qiPreviewBox" style="display:none"></div>
     </div>
 
     <div class="set-card">
@@ -670,6 +752,56 @@ mark{background:var(--yellow-soft);color:inherit;border-radius:3px;padding:0 1px
 (function(){
 "use strict";
 
+/* ================= Home Screen Icon ("F" on Green) & Manifest ================= */
+function setupAppIconAndManifest(){
+  var pngDataUrl='';
+  try{
+    var canvas=document.createElement('canvas');
+    canvas.width=512;
+    canvas.height=512;
+    var ctx=canvas.getContext('2d');
+    if(ctx){
+      /* Solid rich green background with subtle top highlight */
+      var grad=ctx.createLinearGradient(0,0,0,512);
+      grad.addColorStop(0,'#24BC7E');
+      grad.addColorStop(1,'#178C5C');
+      ctx.fillStyle=grad;
+      ctx.fillRect(0,0,512,512);
+
+      /* Bold, high-contrast white "F" */
+      ctx.fillStyle='#FFFFFF';
+      ctx.textAlign='center';
+      ctx.textBaseline='middle';
+      ctx.font='800 320px Inter,-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,sans-serif';
+      ctx.fillText('F', 256, 272);
+
+      pngDataUrl=canvas.toDataURL('image/png');
+      var iconEl=document.getElementById('appIconLink');
+      var appleEl=document.getElementById('appleIconLink');
+      if(iconEl) iconEl.href=pngDataUrl;
+      if(appleEl) appleEl.href=pngDataUrl;
+    }
+  }catch(e){}
+
+  try{
+    var manifestObj={
+      name:'Ferie — Tracker personale',
+      short_name:'Ferie',
+      start_url:'.',
+      display:'standalone',
+      background_color:'#F7F7F5',
+      theme_color:'#1FA971',
+      icons: pngDataUrl ? [
+        { src: pngDataUrl, sizes: '512x512', type: 'image/png', purpose: 'any maskable' }
+      ] : []
+    };
+    var mBlob=new Blob([JSON.stringify(manifestObj)],{type:'application/manifest+json'});
+    var mLink=document.getElementById('manifestLink');
+    if(mLink) mLink.href=URL.createObjectURL(mBlob);
+  }catch(e){}
+}
+setupAppIconAndManifest();
+
 /* ================= Storage ================= */
 var LS_DATA='ferie_data_v1', LS_SET='ferie_settings_v1', LS_SHIFTS='ferie_shifts_v1', LS_BACKUP='ferie_last_backup_v1';
 var data=null, settings=null, shifts=null;
@@ -699,12 +831,29 @@ var ui={
   editingRange:null,
   editingWeek:null,
   selectedShift:'M',
-  search:''
+  search:'',
+  qiPreview:null,
+  qiLastSnapshot:null
 };
 
 var MESE=['Gennaio','Febbraio','Marzo','Aprile','Maggio','Giugno','Luglio','Agosto','Settembre','Ottobre','Novembre','Dicembre'];
 var GIORNO=['Domenica','Lunedì','Martedì','Mercoledì','Giovedì','Venerdì','Sabato'];
 var WD=['L','M','M','G','V','S','D'];
+
+var MESI_MAP={
+  'gen':0,'genn':0,'gennaio':0,
+  'feb':1,'febbr':1,'febbraio':1,
+  'mar':2,'marzo':2,
+  'apr':3,'aprile':3,
+  'mag':4,'magg':4,'maggio':4,
+  'giu':5,'giugno':5,
+  'lug':6,'luglio':6,
+  'ago':7,'agosto':7,
+  'set':8,'sett':8,'settembre':8,
+  'ott':9,'ottobre':9,
+  'nov':10,'novembre':10,
+  'dic':11,'dicembre':11
+};
 
 function pad(n){ return (n<10?'0':'')+n; }
 function keyOf(y,m,d){ return y+'-'+pad(m+1)+'-'+pad(d); }
@@ -712,6 +861,11 @@ function parseDateKey(k){ var p=k.split('-'); return new Date(+p[0], +p[1]-1, +p
 function dateToKey(dt){ return keyOf(dt.getFullYear(), dt.getMonth(), dt.getDate()); }
 function getEntry(y,m,d){ var k=keyOf(y,m,d); return (data[y]&&data[y][k])||null; }
 function daysInMonth(y,m){ return new Date(y,m+1,0).getDate(); }
+function isValidCalendarDate(y,m,d){
+  if(y<1900||y>2100||m<0||m>11||d<1||d>31) return false;
+  var dt=new Date(y,m,d);
+  return dt.getFullYear()===y && dt.getMonth()===m && dt.getDate()===d;
+}
 function firstCol(y,m){ return (new Date(y,m,1).getDay()+6)%7; } /* 0 = Lunedì */
 
 function mondayOf(dt){
@@ -961,13 +1115,26 @@ function renderBackupReminder(){
   }
 }
 
+function updatePdfSubLabel(){
+  var incNotes=$('#pdfIncludeNotes') ? $('#pdfIncludeNotes').checked : true;
+  var sub=$('#pdfSubLabel');
+  if(sub){
+    sub.textContent=incNotes
+      ? 'Report dell’anno: ferie, malattie, feste americane e note'
+      : 'Report dell’anno: ferie, malattie e feste americane (senza note)';
+  }
+}
+
 function renderAll(){
   renderCalendar();
   renderStats();
   renderEvents();
   renderBackupReminder();
+  updatePdfSubLabel();
   $('#quotaInput').value=settings.quota;
   $('#dangerYear').textContent=ui.year;
+  var qiYr=$('#qiYearInput');
+  if(qiYr && !qiYr.dataset.touched) qiYr.value=ui.year;
 }
 
 /* ================= Sheet (day & range editor) ================= */
@@ -1104,7 +1271,6 @@ function applyShiftAlternation(){
   var startLimit=new Date(baseYear, 0, 1);
   startLimit=mondayOf(startLimit);
 
-  /* Forward: from baseMon down to end of year (and first weeks of next year) */
   var cur=new Date(baseDate.getFullYear(), baseDate.getMonth(), baseDate.getDate());
   var step=0;
   while(cur<=endLimit){
@@ -1114,7 +1280,6 @@ function applyShiftAlternation(){
     step++;
   }
 
-  /* Backward if scope === 'all' */
   if(scope==='all'){
     var prev=new Date(baseDate.getFullYear(), baseDate.getMonth(), baseDate.getDate()-7);
     var bStep=1;
@@ -1190,7 +1355,6 @@ function highlightRange(k1, k2){
 
     if(dragSel.pending && !dragSel.active){
       if(dist < 9)return;
-      /* If predominantly vertical scroll, cancel range selection so normal scroll works smoothly */
       if(Math.abs(dy) > Math.abs(dx) * 1.15){
         dragSel.pending=false;
         dragSel.startKey=null;
@@ -1337,11 +1501,268 @@ function attachSheetSwipe(sheetEl, dragZoneEl){
 attachSheetSwipe($('#sheet'), $('#sheetDragZone'));
 attachSheetSwipe($('#shiftSheet'), $('#shiftDragZone'));
 
+/* ================= Quick Textual Date Importer ================= */
+function resolveMonth(token){
+  if(!token) return -1;
+  var clean=token.toLowerCase().replace(/[^a-zàèéìòù]/g,'');
+  if(MESI_MAP.hasOwnProperty(clean)) return MESI_MAP[clean];
+  var short3=clean.slice(0,3);
+  if(MESI_MAP.hasOwnProperty(short3)) return MESI_MAP[short3];
+  return -1;
+}
+
+function parseSingleDayPiece(piece, defaultYear, contextMonth){
+  var s=piece.trim().toLowerCase().replace(/\s+/g,' ');
+  if(!s) return null;
+
+  /* ISO YYYY-MM-DD */
+  var mIso=s.match(/^(\d{4})[\/\-](\d{1,2})[\/\-](\d{1,2})$/);
+  if(mIso){
+    var y1=+mIso[1], mo1=+mIso[2]-1, d1=+mIso[3];
+    if(!isValidCalendarDate(y1,mo1,d1)) return {error:'Data non valida: '+piece};
+    return {key:keyOf(y1,mo1,d1), month:mo1, year:y1};
+  }
+
+  /* DD/MM or DD/MM/YYYY or DD-MM */
+  var mSlash=s.match(/^(\d{1,2})\s*[\/\-]\s*(\d{1,2})(?:\s*[\/\-]\s*(\d{2,4}))?$/);
+  if(mSlash){
+    var d2=+mSlash[1], mo2=+mSlash[2]-1;
+    var y2=mSlash[3] ? (+mSlash[3]<100 ? 2000+(+mSlash[3]) : +mSlash[3]) : defaultYear;
+    if(!isValidCalendarDate(y2,mo2,d2)) return {error:'Data non valida: '+piece};
+    return {key:keyOf(y2,mo2,d2), month:mo2, year:y2};
+  }
+
+  /* "23 ottobre" or "23 ott 2025" or "ottobre 23" */
+  var mText=s.match(/^(\d{1,2})\s+([a-zàèéìòù\.]+)(?:\s+(\d{4}))?$/);
+  if(mText){
+    var d3=+mText[1], mo3=resolveMonth(mText[2]);
+    var y3=mText[3] ? +mText[3] : defaultYear;
+    if(mo3===-1) return {error:'Mese non riconosciuto in "'+piece+'"'};
+    if(!isValidCalendarDate(y3,mo3,d3)) return {error:'Data non valida: '+piece};
+    return {key:keyOf(y3,mo3,d3), month:mo3, year:y3};
+  }
+
+  var mTextRev=s.match(/^([a-zàèéìòù\.]+)\s+(\d{1,2})(?:\s+(\d{4}))?$/);
+  if(mTextRev){
+    var mo4=resolveMonth(mTextRev[1]), d4=+mTextRev[2];
+    var y4=mTextRev[3] ? +mTextRev[3] : defaultYear;
+    if(mo4!==-1){
+      if(!isValidCalendarDate(y4,mo4,d4)) return {error:'Data non valida: '+piece};
+      return {key:keyOf(y4,mo4,d4), month:mo4, year:y4};
+    }
+  }
+
+  /* Standalone day number using contextMonth if available */
+  var mDayOnly=s.match(/^(\d{1,2})$/);
+  if(mDayOnly && typeof contextMonth==='number' && contextMonth>=0){
+    var d5=+mDayOnly[1];
+    if(!isValidCalendarDate(defaultYear,contextMonth,d5)) return {error:'Giorno '+d5+' non valido per '+MESE[contextMonth]};
+    return {key:keyOf(defaultYear,contextMonth,d5), month:contextMonth, year:defaultYear};
+  }
+
+  return {error:'Formato non riconosciuto: "'+piece+'"'};
+}
+
+function parseQuickImportText(rawText, defaultYear){
+  var chunks=rawText.split(/[\n,;]+/).map(function(t){return t.trim();}).filter(Boolean);
+  var keysSet={};
+  var orderedKeys=[];
+  var errors=[];
+  var lastMonth=-1;
+
+  chunks.forEach(function(chunk){
+    var clean=chunk.replace(/\s+/g,' ').trim();
+
+    /* Range with month name: e.g. "3-4 novembre", "12 - 15 ottobre 2025", "dal 3 al 6 novembre" */
+    var mNamedRange=clean.match(/^(?:dal\s+)?(\d{1,2})\s*(?:-|–|—|al|a)\s*(\d{1,2})\s+([a-zàèéìòù\.]+)(?:\s+(\d{4}))?$/i);
+    if(mNamedRange){
+      var startD=+mNamedRange[1], endD=+mNamedRange[2], mo=resolveMonth(mNamedRange[3]);
+      var yr=mNamedRange[4]?+mNamedRange[4]:defaultYear;
+      if(mo===-1){ errors.push('Mese non riconosciuto in "'+chunk+'"'); return; }
+      if(!isValidCalendarDate(yr,mo,startD) || !isValidCalendarDate(yr,mo,endD)){
+        errors.push('Intervallo non valido in "'+chunk+'"'); return;
+      }
+      if(startD>endD){ var tmp=startD; startD=endD; endD=tmp; }
+      for(var d=startD;d<=endD;d++){
+        var k=keyOf(yr,mo,d);
+        if(!keysSet[k]){ keysSet[k]=true; orderedKeys.push(k); }
+      }
+      lastMonth=mo;
+      return;
+    }
+
+    /* Range with slash/dash dates: e.g. "12-15/10" or "23/10-25/10" */
+    var mSlashRange=clean.match(/^(\d{1,2})(?:[\/\-](\d{1,2}))?\s*(?:-|–|—|al|a)\s*(\d{1,2})[\/\-](\d{1,2})(?:[\/\-](\d{2,4}))?$/);
+    if(mSlashRange){
+      var endDay=+mSlashRange[3], endMo=+mSlashRange[4]-1;
+      var startMo=mSlashRange[2] ? (+mSlashRange[2]-1) : endMo;
+      var startDay=+mSlashRange[1];
+      var yr2=mSlashRange[5] ? (+mSlashRange[5]<100 ? 2000+(+mSlashRange[5]) : +mSlashRange[5]) : defaultYear;
+      if(!isValidCalendarDate(yr2,startMo,startDay) || !isValidCalendarDate(yr2,endMo,endDay)){
+        errors.push('Intervallo non valido in "'+chunk+'"'); return;
+      }
+      var rangeList=keysBetween(keyOf(yr2,startMo,startDay), keyOf(yr2,endMo,endDay));
+      rangeList.forEach(function(rk){
+        if(!keysSet[rk]){ keysSet[rk]=true; orderedKeys.push(rk); }
+      });
+      lastMonth=endMo;
+      return;
+    }
+
+    /* Single date */
+    var res=parseSingleDayPiece(clean, defaultYear, lastMonth);
+    if(res && res.error){
+      errors.push(res.error);
+    }else if(res && res.key){
+      if(!keysSet[res.key]){ keysSet[res.key]=true; orderedKeys.push(res.key); }
+      if(typeof res.month==='number') lastMonth=res.month;
+    }
+  });
+
+  orderedKeys.sort();
+  return { keys: orderedKeys, errors: errors };
+}
+
+function formatShortDateKey(k){
+  var p=k.split('-');
+  return parseInt(p[2],10)+' '+MESE[+p[1]-1].slice(0,3)+' '+p[0];
+}
+
+function buildQuickImportPreview(){
+  var yr=parseInt($('#qiYearInput').value,10);
+  if(!yr || yr<1900 || yr>2100){
+    yr=ui.year;
+    $('#qiYearInput').value=yr;
+  }
+  var type=$('#qiTypeSelect').value;
+  var raw=$('#qiText').value;
+  var noteText=$('#qiNoteText').value.trim();
+
+  var parsed=parseQuickImportText(raw, yr);
+  var existingKeys=[];
+  parsed.keys.forEach(function(k){
+    var ky=k.split('-')[0];
+    var e=data[ky] && data[ky][k];
+    if(e && (e.f || e.m || e.fa || e.n)){
+      existingKeys.push(k);
+    }
+  });
+
+  ui.qiPreview={
+    year: yr,
+    type: type,
+    noteText: noteText,
+    keys: parsed.keys,
+    existingKeys: existingKeys,
+    errors: parsed.errors
+  };
+
+  var box=$('#qiPreviewBox');
+  var applyBtn=$('#qiApplyBtn');
+  box.style.display='';
+
+  var typeLabels={f:'Ferie',m:'Malattia',fa:'Festa americana',n:'Nota'};
+  var badgeCls=parsed.keys.length ? (existingKeys.length?'warn':'') : 'err';
+  var html='<div class="qi-preview">';
+  html+='<div class="qi-preview-head">';
+  html+='<span class="qi-badge '+badgeCls+'">Riconosciuti '+parsed.keys.length+' giorni · '+typeLabels[type]+'</span>';
+  if(existingKeys.length){
+    html+='<span style="font-size:11.5px;font-weight:700;color:#8A5A00">'+existingKeys.length+' già presenti</span>';
+  }
+  html+='</div>';
+
+  if(parsed.keys.length){
+    html+='<div class="qi-dates-list">';
+    parsed.keys.forEach(function(k){
+      var isDup=existingKeys.indexOf(k)!==-1;
+      html+='<span class="qi-date-chip'+(isDup?' dup':'')+'">'+esc(formatShortDateKey(k))+(isDup?' *':'')+'</span>';
+    });
+    html+='</div>';
+    if(existingKeys.length){
+      html+='<div class="qi-conflict-row"><span>Date già occupate (*):</span><select id="qiConflictMode"><option value="merge">Unisci / mantieni esistenti</option><option value="overwrite">Sovrascrivi stato</option></select></div>';
+    }
+    applyBtn.disabled=false;
+  }else{
+    html+='<div style="font-size:12.5px;color:var(--ink-2)">Nessuna data valida riconosciuta. Controlla il testo inserito.</div>';
+    applyBtn.disabled=true;
+  }
+
+  if(parsed.errors.length){
+    html+='<div class="qi-errors"><b>Da verificare:</b> '+esc(parsed.errors.join(' · '))+'</div>';
+  }
+  html+='</div>';
+  box.innerHTML=html;
+}
+
+function applyQuickImport(){
+  if(!ui.qiPreview || !ui.qiPreview.keys.length){
+    buildQuickImportPreview();
+    if(!ui.qiPreview || !ui.qiPreview.keys.length) return;
+  }
+
+  var modeEl=$('#qiConflictMode');
+  var mode=modeEl ? modeEl.value : 'merge';
+  var type=ui.qiPreview.type;
+  var noteText=ui.qiPreview.noteText;
+  var keys=ui.qiPreview.keys.slice();
+
+  /* Save snapshot for Undo */
+  ui.qiLastSnapshot={
+    data: JSON.parse(JSON.stringify(data)),
+    count: keys.length
+  };
+
+  keys.forEach(function(k){
+    var ky=k.split('-')[0];
+    if(!data[ky]) data[ky]={};
+    var prev=(mode==='merge' && data[ky][k]) ? Object.assign({}, data[ky][k]) : {};
+
+    if(type==='f') prev.f=true;
+    else if(type==='m') prev.m=true;
+    else if(type==='fa') prev.fa=true;
+    else if(type==='n'){
+      prev.n = noteText || prev.n || 'Nota importata';
+    }
+
+    if(type!=='n' && noteText){
+      prev.n = prev.n ? (prev.n + ' · ' + noteText) : noteText;
+    }
+
+    if(!prev.f && !prev.m && !prev.fa && !prev.n){
+      delete data[ky][k];
+    }else{
+      data[ky][k]=prev;
+    }
+    if(Object.keys(data[ky]).length===0) delete data[ky];
+  });
+
+  saveData();
+  ui.qiPreview=null;
+  $('#qiApplyBtn').disabled=true;
+  $('#qiPreviewBox').style.display='none';
+  $('#qiPreviewBox').innerHTML='';
+  $('#qiUndoWrap').style.display='';
+  renderAll();
+  toast('Caricati '+keys.length+' giorni');
+}
+
+function undoQuickImport(){
+  if(!ui.qiLastSnapshot) return;
+  data=ui.qiLastSnapshot.data;
+  var restored=ui.qiLastSnapshot.count;
+  ui.qiLastSnapshot=null;
+  saveData();
+  $('#qiUndoWrap').style.display='none';
+  renderAll();
+  toast('Annullato ultimo import ('+restored+' giorni)');
+}
+
 /* ================= PDF (print) ================= */
 function exportPDF(){
+  var includeNotes=$('#pdfIncludeNotes') ? $('#pdfIncludeNotes').checked : true;
   var c=yearCounts(ui.year), quota=settings.quota;
   var h='<h1>Resoconto ferie '+ui.year+'</h1>';
-  h+='<div class="p-sub">Generato il '+pad(now.getDate())+'/'+pad(now.getMonth()+1)+'/'+now.getFullYear()+' — Monte ferie annuo: '+quota+' giorni</div>';
+  h+='<div class="p-sub">Generato il '+pad(now.getDate())+'/'+pad(now.getMonth()+1)+'/'+now.getFullYear()+' — Monte ferie annuo: '+quota+' giorni'+(includeNotes?'':' — Note escluse')+'</div>';
   h+='<div class="p-summary">'
     +'<div class="p-box"><div class="n">'+c.f+' / '+quota+'</div><div class="t">Ferie usate</div></div>'
     +'<div class="p-box"><div class="n">'+Math.max(quota-c.f,0)+'</div><div class="t">Ferie rimaste</div></div>'
@@ -1349,19 +1770,24 @@ function exportPDF(){
     +'<div class="p-box"><div class="n">'+c.fa+'</div><div class="t">Feste americane</div></div></div>';
   for(var m=0;m<12;m++){
     var yd=data[ui.year]||{};
-    var keys=Object.keys(yd).filter(function(k){return k.indexOf(ui.year+'-'+pad(m+1)+'-')===0;}).sort();
+    var keys=Object.keys(yd).filter(function(k){
+      if(k.indexOf(ui.year+'-'+pad(m+1)+'-')!==0) return false;
+      var e=yd[k];
+      if(!includeNotes) return !!(e.f || e.m || e.fa);
+      return !!(e.f || e.m || e.fa || e.n);
+    }).sort();
     if(!keys.length)continue;
     var mc={f:0,m:0,fa:0};
     keys.forEach(function(k){var e=yd[k];if(e.f)mc.f++;if(e.m)mc.m++;if(e.fa)mc.fa++;});
     h+='<h2>'+MESE[m]+' — '+mc.f+' ferie · '+mc.m+' malattie · '+mc.fa+' feste</h2>';
-    h+='<table><tr><th style="width:50px">Giorno</th><th style="width:190px">Tipo</th><th>Nota</th></tr>';
+    h+='<table><tr><th style="width:50px">Giorno</th><th style="width:'+(includeNotes?'190px':'auto')+'">Tipo</th>'+(includeNotes?'<th>Nota</th>':'')+'</tr>';
     keys.forEach(function(k){
       var e=yd[k]; var d=parseInt(k.slice(8),10);
       var tags='';
       if(e.f)tags+='<span class="tag f">Ferie</span>';
       if(e.m)tags+='<span class="tag m">Malattia</span>';
       if(e.fa)tags+='<span class="tag fa">★ Festa americana</span>';
-      h+='<tr><td><b>'+d+'</b></td><td>'+tags+'</td><td>'+(e.n?esc(e.n):'')+'</td></tr>';
+      h+='<tr><td><b>'+d+'</b></td><td>'+tags+'</td>'+(includeNotes?'<td>'+(e.n?esc(e.n):'')+'</td>':'')+'</tr>';
     });
     h+='</table>';
   }
@@ -1433,6 +1859,9 @@ document.addEventListener('click',function(ev){
   else if(a==='delete-day'){deleteDay();}
   else if(a==='export-pdf'){exportPDF();}
   else if(a==='export-backup'){exportBackup();}
+  else if(a==='qi-preview'){buildQuickImportPreview();}
+  else if(a==='qi-apply'){applyQuickImport();}
+  else if(a==='qi-undo'){undoQuickImport();}
   else if(a==='clear-year'){clearYear();}
   else if(a==='clear-all'){clearAll();}
 });
@@ -1446,7 +1875,6 @@ function setSeg(which){
 function saveDay(){
   var f=$('#swF').checked, m=$('#swM').checked, fa=$('#swFA').checked, n=$('#noteArea').value.trim();
 
-  /* Range save mode */
   if(ui.editingRange && ui.editingRange.length){
     var keys=ui.editingRange.slice();
     keys.forEach(function(k){
@@ -1471,7 +1899,6 @@ function saveDay(){
     return;
   }
 
-  /* Single day save mode */
   if(!ui.editing)return;
   var k=ui.editing, p=k.split('-'), y=p[0];
   if(!f&&!m&&!fa&&!n){
@@ -1526,6 +1953,14 @@ function clearAll(){
 $('#swF').addEventListener('change',updateRowStyles);
 $('#swM').addEventListener('change',updateRowStyles);
 $('#swFA').addEventListener('change',updateRowStyles);
+$('#pdfIncludeNotes').addEventListener('change',updatePdfSubLabel);
+
+$('#qiYearInput').addEventListener('input',function(){ this.dataset.touched='1'; });
+$('#qiTypeSelect').addEventListener('change',function(){
+  $('#qiNoteRow').style.display=(this.value==='n')?'':'none';
+  if(ui.qiPreview) buildQuickImportPreview();
+});
+
 document.querySelectorAll('input[name="shiftScope"]').forEach(function(r){
   r.addEventListener('change',updateScopeStyles);
 });
@@ -1557,10 +1992,8 @@ $('#importFile').addEventListener('change',function(){
   this.value='';
 });
 
-/* keyboard: Esc closes sheet */
 document.addEventListener('keydown',function(e){if(e.key==='Escape')closeSheet();});
 
-/* init */
 renderAll();
 var initBackup=getBackupStatus();
 if(initBackup.overdue){
