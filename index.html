@@ -73,7 +73,8 @@ input,textarea,select{font-family:inherit;font-size:inherit;color:inherit}
 }
 .year-nav button:hover{background:var(--accent-soft);color:var(--accent)}
 .year-nav button:active{transform:scale(.9)}
-.year-nav .year{min-width:66px;text-align:center;font-weight:700;font-size:16px;letter-spacing:-.01em}
+.year-nav .year{min-width:66px;text-align:center;font-weight:700;font-size:16px;letter-spacing:-.01em;color:var(--ink-3);transition:color .2s var(--ease), font-weight .2s}
+.year-nav .year.has-data{color:var(--ink);font-weight:800}
 .icon-btn{
   width:38px;height:38px;border-radius:12px;display:flex;align-items:center;justify-content:center;
   background:var(--surface);border:1px solid var(--line);color:var(--ink-2);box-shadow:var(--shadow);
@@ -189,14 +190,50 @@ input,textarea,select{font-family:inherit;font-size:inherit;color:inherit}
 .stat-info .resid b{color:var(--ink)}
 .pendente-note{font-size:11.5px;color:var(--ink-3);margin:-6px 0 16px;display:flex;align-items:center;gap:6px}
 
-/* ---------- Search ---------- */
+/* ---------- Search & Resoconto Filter Bar ---------- */
+.res-toolbar{
+  display:flex;align-items:center;gap:10px;margin-bottom:14px;
+}
 .search-box{
   display:flex;align-items:center;gap:9px;background:var(--surface);border:1px solid var(--line);
-  border-radius:14px;padding:11px 14px;box-shadow:var(--shadow);margin-bottom:14px;
+  border-radius:14px;padding:11px 14px;box-shadow:var(--shadow);flex:1;min-width:0;
 }
 .search-box svg{color:var(--ink-3);flex-shrink:0}
-.search-box input{border:none;outline:none;background:none;flex:1;font-size:14px}
+.search-box input{border:none;outline:none;background:none;flex:1;font-size:14px;min-width:0}
 .search-box input::placeholder{color:var(--ink-3)}
+.res-notes-toggle{
+  display:inline-flex;align-items:center;gap:7px;
+  background:var(--surface);border:1px solid var(--line);
+  border-radius:14px;padding:11px 13px;box-shadow:var(--shadow);
+  font-size:13px;font-weight:700;color:var(--ink-2);
+  cursor:pointer;user-select:none;flex-shrink:0;
+  transition:border-color .18s var(--ease), background .18s, color .18s;
+}
+.res-notes-toggle.active{
+  border-color:rgba(240,180,41,.65);
+  background:var(--yellow-soft);
+  color:#6E4900;
+}
+.res-notes-toggle input{
+  width:16px;height:16px;accent-color:var(--green);cursor:pointer;
+}
+.res-chips{
+  display:flex;gap:7px;flex-wrap:wrap;margin:-4px 0 14px;
+}
+.res-chip{
+  display:inline-flex;align-items:center;gap:6px;
+  padding:7px 12px;border-radius:999px;
+  background:var(--surface);border:1px solid var(--line);
+  font-size:12px;font-weight:700;color:var(--ink-2);
+  box-shadow:var(--shadow);
+  transition:all .18s var(--ease);
+}
+.res-chip:active{transform:scale(.95)}
+.res-chip .dot{width:7px;height:7px;border-radius:999px}
+.res-chip.active[data-filter="all"]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.res-chip.active[data-filter="f"]{background:var(--green-soft);color:var(--green);border-color:rgba(31,169,113,.45)}
+.res-chip.active[data-filter="m"]{background:var(--red-soft);color:var(--red);border-color:rgba(229,72,77,.45)}
+.res-chip.active[data-filter="fa"]{background:var(--accent-soft);color:var(--accent);border-color:rgba(46,91,255,.45)}
 
 /* ---------- Event list ---------- */
 .ev-month{
@@ -223,7 +260,12 @@ input,textarea,select{font-family:inherit;font-size:inherit;color:inherit}
 .ev-tag.f{background:var(--green-soft);color:var(--green)}
 .ev-tag.m{background:var(--red-soft);color:var(--red)}
 .ev-tag.fa{background:var(--accent-soft);color:var(--accent)}
-.ev-note{font-size:13px;color:var(--ink);border-left:3px solid var(--yellow);padding-left:9px;margin-top:5px;background:var(--yellow-soft);border-radius:0 8px 8px 0;padding-top:5px;padding-bottom:5px}
+.ev-note{
+  font-size:13px;color:var(--ink);border-left:3px solid var(--yellow);
+  padding:6px 10px 6px 9px;margin-top:5px;
+  background:var(--yellow-soft);border-radius:0 8px 8px 0;
+  white-space:pre-wrap;word-break:break-word;line-height:1.5;
+}
 mark{background:var(--yellow-soft);color:inherit;border-radius:3px;padding:0 1px;font-weight:600}
 .empty-state{text-align:center;padding:44px 20px;color:var(--ink-3)}
 .empty-state .big{font-size:16px;font-weight:700;color:var(--ink-2);margin-bottom:6px}
@@ -446,6 +488,7 @@ mark{background:var(--yellow-soft);color:inherit;border-radius:3px;padding:0 1px
   #print table{width:100%;border-collapse:collapse;font-size:12px}
   #print th{text-align:left;color:#7A7F88;font-size:10.5px;text-transform:uppercase;padding:6px 8px;border-bottom:1px solid #ECECE7}
   #print td{padding:6px 8px;border-bottom:1px solid #F2F2EF;vertical-align:top}
+  #print td.p-note-cell{white-space:pre-wrap;word-break:break-word}
   #print .tag{display:inline-block;font-size:10px;font-weight:700;padding:2px 8px;border-radius:999px;margin-right:4px}
   #print .tag.f{background:#E4F6EE;color:#1FA971}
   #print .tag.m{background:#FCE9E9;color:#E5484D}
@@ -493,9 +536,21 @@ mark{background:var(--yellow-soft);color:inherit;border-radius:3px;padding:0 1px
   <section id="view-res" class="view">
     <div class="stats-grid" id="statsGrid"></div>
     <div class="pendente-note" id="pendenteNote"></div>
-    <div class="search-box">
-      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.5" y2="16.5"/></svg>
-      <input type="text" id="noteSearch" placeholder="Cerca una parola nelle note…" autocomplete="off">
+    <div class="res-toolbar">
+      <div class="search-box" id="noteSearchBox">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.5" y2="16.5"/></svg>
+        <input type="text" id="noteSearch" placeholder="Cerca una parola nelle note…" autocomplete="off">
+      </div>
+      <label class="res-notes-toggle active" id="resNotesToggleWrap" title="Mostra o nascondi le note nel resoconto">
+        <input type="checkbox" id="resShowNotes" checked>
+        <span>Note</span>
+      </label>
+    </div>
+    <div class="res-chips" id="resFilterChips">
+      <button type="button" class="res-chip active" data-action="res-filter" data-filter="all">Tutti</button>
+      <button type="button" class="res-chip" data-action="res-filter" data-filter="f"><span class="dot" style="background:var(--green)"></span>Solo ferie</button>
+      <button type="button" class="res-chip" data-action="res-filter" data-filter="m"><span class="dot" style="background:var(--red)"></span>Solo malattie</button>
+      <button type="button" class="res-chip" data-action="res-filter" data-filter="fa"><span class="dot" style="background:var(--accent)"></span>Solo feste</button>
     </div>
     <div id="evList"></div>
   </section>
@@ -761,14 +816,12 @@ function setupAppIconAndManifest(){
     canvas.height=512;
     var ctx=canvas.getContext('2d');
     if(ctx){
-      /* Solid rich green background with subtle top highlight */
       var grad=ctx.createLinearGradient(0,0,0,512);
       grad.addColorStop(0,'#24BC7E');
       grad.addColorStop(1,'#178C5C');
       ctx.fillStyle=grad;
       ctx.fillRect(0,0,512,512);
 
-      /* Bold, high-contrast white "F" */
       ctx.fillStyle='#FFFFFF';
       ctx.textAlign='center';
       ctx.textBaseline='middle';
@@ -810,7 +863,6 @@ try{ settings=JSON.parse(localStorage.getItem(LS_SET))||{quota:38}; }catch(e){ s
 try{ shifts=JSON.parse(localStorage.getItem(LS_SHIFTS))||{}; }catch(e){ shifts={}; }
 if(typeof settings.quota!=='number'||settings.quota<1) settings.quota=38;
 
-/* Support nested _shifts inside data if imported from a unified backup */
 if(data && typeof data._shifts==='object' && data._shifts!==null && !Array.isArray(data._shifts)){
   shifts=Object.assign({}, data._shifts, shifts);
   delete data._shifts;
@@ -832,6 +884,8 @@ var ui={
   editingWeek:null,
   selectedShift:'M',
   search:'',
+  showNotesInRes:true,
+  resFilter:'all',
   qiPreview:null,
   qiLastSnapshot:null
 };
@@ -866,7 +920,7 @@ function isValidCalendarDate(y,m,d){
   var dt=new Date(y,m,d);
   return dt.getFullYear()===y && dt.getMonth()===m && dt.getDate()===d;
 }
-function firstCol(y,m){ return (new Date(y,m,1).getDay()+6)%7; } /* 0 = Lunedì */
+function firstCol(y,m){ return (new Date(y,m,1).getDay()+6)%7; }
 
 function mondayOf(dt){
   var d=new Date(dt.getFullYear(), dt.getMonth(), dt.getDate());
@@ -904,6 +958,31 @@ function yearCounts(y){
     if(e.fa)fa++;
   });
   return {f:f,m:m,fa:fa};
+}
+
+function yearHasData(y){
+  var yd=data[y]||{};
+  var hasDayMod=Object.keys(yd).some(function(k){
+    var e=yd[k];
+    return !!(e && (e.f || e.m || e.fa || e.n));
+  });
+  if(hasDayMod) return true;
+
+  var yPrefix=y+'-';
+  var hasShiftMod=Object.keys(shifts).some(function(wk){
+    if(shifts[wk]!=='M' && shifts[wk]!=='P') return false;
+    if(wk.indexOf(yPrefix)===0) return true;
+    var mon=parseDateKey(wk);
+    var sun=new Date(mon.getFullYear(), mon.getMonth(), mon.getDate()+6);
+    return sun.getFullYear()===y;
+  });
+  return hasShiftMod;
+}
+
+function updateYearHeader(){
+  var lbl=$('#yearLabel');
+  lbl.textContent=ui.year;
+  lbl.classList.toggle('has-data', yearHasData(ui.year));
 }
 
 var toastTimer=null;
@@ -973,7 +1052,7 @@ function monthCardHTML(y,m,mini){
 
 /* ================= Render: Calendario ================= */
 function renderCalendar(){
-  $('#yearLabel').textContent=ui.year;
+  updateYearHeader();
   if(ui.view==='annual'){
     $('#annualWrap').style.display='';
     $('#monthlyWrap').style.display='none';
@@ -1034,20 +1113,39 @@ function renderStats(){
 }
 
 function renderEvents(){
-  var q=ui.search.trim().toLowerCase();
+  var showNotes=ui.showNotesInRes;
+  var flt=ui.resFilter||'all';
+  var q=showNotes ? ui.search.trim().toLowerCase() : '';
+  var searchBox=$('#noteSearchBox');
+  if(searchBox){
+    searchBox.style.opacity=showNotes ? '' : '.48';
+  }
+  var searchInp=$('#noteSearch');
+  if(searchInp){
+    searchInp.disabled=!showNotes;
+  }
+
   var h='';
   for(var m=0;m<12;m++){
     var yd=data[ui.year]||{};
-    var keys=Object.keys(yd).filter(function(k){return k.indexOf(ui.year+'-'+pad(m+1)+'-')===0;})
-      .sort(function(a,b){return a<b?-1:1;});
+    var keys=Object.keys(yd).filter(function(k){
+      if(k.indexOf(ui.year+'-'+pad(m+1)+'-')!==0) return false;
+      var e=yd[k];
+      if(flt==='f') return !!e.f;
+      if(flt==='m') return !!e.m;
+      if(flt==='fa') return !!e.fa;
+      if(!showNotes) return !!(e.f || e.m || e.fa);
+      return !!(e.f || e.m || e.fa || e.n);
+    }).sort(function(a,b){return a<b?-1:1;});
+
     if(q)keys=keys.filter(function(k){return yd[k].n && yd[k].n.toLowerCase().indexOf(q)!==-1;});
     if(!keys.length)continue;
     var mc={f:0,m:0,fa:0};
     keys.forEach(function(k){var e=yd[k];if(e.f)mc.f++;if(e.m)mc.m++;if(e.fa)mc.fa++;});
     var totals='';
-    if(mc.f)totals+='<span class="mtot f">'+mc.f+' ferie</span>';
-    if(mc.m)totals+='<span class="mtot m">'+mc.m+' malattie</span>';
-    if(mc.fa)totals+='<span class="mtot fa">'+mc.fa+' feste</span>';
+    if(mc.f && (flt==='all' || flt==='f'))totals+='<span class="mtot f">'+mc.f+' ferie</span>';
+    if(mc.m && (flt==='all' || flt==='m'))totals+='<span class="mtot m">'+mc.m+' malattie</span>';
+    if(mc.fa && (flt==='all' || flt==='fa'))totals+='<span class="mtot fa">'+mc.fa+' feste</span>';
     h+='<div class="ev-month"><div class="ev-month-head"><div class="month-name">'+MESE[m]+'</div><div class="month-totals">'+totals+'</div></div>';
     keys.forEach(function(k){
       var e=yd[k]; var d=parseInt(k.slice(8),10);
@@ -1058,7 +1156,7 @@ function renderEvents(){
       if(e.m)tags+='<span class="ev-tag m">Malattia</span>';
       if(e.fa)tags+='<span class="ev-tag fa">★ Festa americana</span>';
       var note='';
-      if(e.n){
+      if(showNotes && e.n){
         var nt=esc(e.n);
         if(q){ var re=new RegExp('('+q.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')','gi'); nt=nt.replace(re,'<mark>$1</mark>'); }
         note='<div class="ev-note">'+nt+'</div>';
@@ -1068,8 +1166,19 @@ function renderEvents(){
     h+='</div>';
   }
   if(!h){
+    var filterNames={f:'ferie',m:'malattie',fa:'feste americane'};
+    var emptyTitle=q
+      ? 'Nessuna nota trovata'
+      : (flt!=='all'
+          ? 'Nessuna giornata di '+filterNames[flt]+' nel '+ui.year
+          : (!showNotes ? 'Nessuna assenza o festa nel '+ui.year : 'Nessun evento nel '+ui.year));
+    var emptySub=q
+      ? 'Prova con un’altra parola chiave.'
+      : (flt!=='all'
+          ? 'Seleziona "Tutti" per rivedere l’intero elenco dell’anno.'
+          : (!showNotes ? 'Attiva il flag Note per visualizzare anche le giornate con sole note.' : 'Tocca un giorno nel calendario per iniziare.'));
     h='<div class="empty-state"><svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" style="color:var(--ink-3)"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.5" y2="16.5"/></svg>'
-      +'<div class="big">'+(q?'Nessuna nota trovata':'Nessun evento nel '+ui.year)+'</div><div>'+(q?'Prova con un’altra parola chiave.':'Tocca un giorno nel calendario per iniziare.')+'</div></div>';
+      +'<div class="big">'+emptyTitle+'</div><div>'+emptySub+'</div></div>';
   }
   $('#evList').innerHTML=h;
 }
@@ -1515,7 +1624,6 @@ function parseSingleDayPiece(piece, defaultYear, contextMonth){
   var s=piece.trim().toLowerCase().replace(/\s+/g,' ');
   if(!s) return null;
 
-  /* ISO YYYY-MM-DD */
   var mIso=s.match(/^(\d{4})[\/\-](\d{1,2})[\/\-](\d{1,2})$/);
   if(mIso){
     var y1=+mIso[1], mo1=+mIso[2]-1, d1=+mIso[3];
@@ -1523,7 +1631,6 @@ function parseSingleDayPiece(piece, defaultYear, contextMonth){
     return {key:keyOf(y1,mo1,d1), month:mo1, year:y1};
   }
 
-  /* DD/MM or DD/MM/YYYY or DD-MM */
   var mSlash=s.match(/^(\d{1,2})\s*[\/\-]\s*(\d{1,2})(?:\s*[\/\-]\s*(\d{2,4}))?$/);
   if(mSlash){
     var d2=+mSlash[1], mo2=+mSlash[2]-1;
@@ -1532,7 +1639,6 @@ function parseSingleDayPiece(piece, defaultYear, contextMonth){
     return {key:keyOf(y2,mo2,d2), month:mo2, year:y2};
   }
 
-  /* "23 ottobre" or "23 ott 2025" or "ottobre 23" */
   var mText=s.match(/^(\d{1,2})\s+([a-zàèéìòù\.]+)(?:\s+(\d{4}))?$/);
   if(mText){
     var d3=+mText[1], mo3=resolveMonth(mText[2]);
@@ -1552,7 +1658,6 @@ function parseSingleDayPiece(piece, defaultYear, contextMonth){
     }
   }
 
-  /* Standalone day number using contextMonth if available */
   var mDayOnly=s.match(/^(\d{1,2})$/);
   if(mDayOnly && typeof contextMonth==='number' && contextMonth>=0){
     var d5=+mDayOnly[1];
@@ -1573,7 +1678,6 @@ function parseQuickImportText(rawText, defaultYear){
   chunks.forEach(function(chunk){
     var clean=chunk.replace(/\s+/g,' ').trim();
 
-    /* Range with month name: e.g. "3-4 novembre", "12 - 15 ottobre 2025", "dal 3 al 6 novembre" */
     var mNamedRange=clean.match(/^(?:dal\s+)?(\d{1,2})\s*(?:-|–|—|al|a)\s*(\d{1,2})\s+([a-zàèéìòù\.]+)(?:\s+(\d{4}))?$/i);
     if(mNamedRange){
       var startD=+mNamedRange[1], endD=+mNamedRange[2], mo=resolveMonth(mNamedRange[3]);
@@ -1591,7 +1695,6 @@ function parseQuickImportText(rawText, defaultYear){
       return;
     }
 
-    /* Range with slash/dash dates: e.g. "12-15/10" or "23/10-25/10" */
     var mSlashRange=clean.match(/^(\d{1,2})(?:[\/\-](\d{1,2}))?\s*(?:-|–|—|al|a)\s*(\d{1,2})[\/\-](\d{1,2})(?:[\/\-](\d{2,4}))?$/);
     if(mSlashRange){
       var endDay=+mSlashRange[3], endMo=+mSlashRange[4]-1;
@@ -1609,7 +1712,6 @@ function parseQuickImportText(rawText, defaultYear){
       return;
     }
 
-    /* Single date */
     var res=parseSingleDayPiece(clean, defaultYear, lastMonth);
     if(res && res.error){
       errors.push(res.error);
@@ -1706,7 +1808,6 @@ function applyQuickImport(){
   var noteText=ui.qiPreview.noteText;
   var keys=ui.qiPreview.keys.slice();
 
-  /* Save snapshot for Undo */
   ui.qiLastSnapshot={
     data: JSON.parse(JSON.stringify(data)),
     count: keys.length
@@ -1787,7 +1888,7 @@ function exportPDF(){
       if(e.f)tags+='<span class="tag f">Ferie</span>';
       if(e.m)tags+='<span class="tag m">Malattia</span>';
       if(e.fa)tags+='<span class="tag fa">★ Festa americana</span>';
-      h+='<tr><td><b>'+d+'</b></td><td>'+tags+'</td>'+(includeNotes?'<td>'+(e.n?esc(e.n):'')+'</td>':'')+'</tr>';
+      h+='<tr><td><b>'+d+'</b></td><td>'+tags+'</td>'+(includeNotes?'<td class="p-note-cell">'+(e.n?esc(e.n):'')+'</td>':'')+'</tr>';
     });
     h+='</table>';
   }
@@ -1845,6 +1946,13 @@ document.addEventListener('click',function(ev){
   }
   else if(a==='view-annual'){ui.view='annual';setSeg('view-annual');renderCalendar();}
   else if(a==='view-monthly'){ui.view='monthly';setSeg('view-monthly');renderCalendar();}
+  else if(a==='res-filter'){
+    ui.resFilter=el.dataset.filter||'all';
+    document.querySelectorAll('#resFilterChips .res-chip').forEach(function(b){
+      b.classList.toggle('active', b.dataset.filter===ui.resFilter);
+    });
+    renderEvents();
+  }
   else if(a==='tab'){switchTab(el.dataset.tab);}
   else if(a==='open-day'){
     if(dragSel.suppressClick)return;
@@ -1873,14 +1981,15 @@ function setSeg(which){
 }
 
 function saveDay(){
-  var f=$('#swF').checked, m=$('#swM').checked, fa=$('#swFA').checked, n=$('#noteArea').value.trim();
+  var f=$('#swF').checked, m=$('#swM').checked, fa=$('#swFA').checked, n=$('#noteArea').value;
 
   if(ui.editingRange && ui.editingRange.length){
     var keys=ui.editingRange.slice();
+    var hasNoteContent=n.trim().length>0;
     keys.forEach(function(k){
       var y=k.split('-')[0];
       var existing=(data[y]&&data[y][k])||{};
-      var finalNote=n ? n : (existing.n||undefined);
+      var finalNote=hasNoteContent ? n : (existing.n||undefined);
       if(!f&&!m&&!fa&&!finalNote){
         if(data[y])delete data[y][k];
       }else{
@@ -1901,13 +2010,14 @@ function saveDay(){
 
   if(!ui.editing)return;
   var k=ui.editing, p=k.split('-'), y=p[0];
-  if(!f&&!m&&!fa&&!n){
+  var finalSingleNote=n.trim().length>0 ? n : undefined;
+  if(!f&&!m&&!fa&&!finalSingleNote){
     if(data[y])delete data[y][k];
     toast('Giornata svuotata');
   }else{
     if(!data[y])data[y]={};
     var e=data[y][k]||{};
-    e.f=f||undefined; e.m=m||undefined; e.fa=fa||undefined; e.n=n||undefined;
+    e.f=f||undefined; e.m=m||undefined; e.fa=fa||undefined; e.n=finalSingleNote;
     data[y][k]=e;
     toast('Salvato');
   }
@@ -1966,6 +2076,11 @@ document.querySelectorAll('input[name="shiftScope"]').forEach(function(r){
 });
 
 $('#noteSearch').addEventListener('input',function(){ui.search=this.value;renderEvents();});
+$('#resShowNotes').addEventListener('change',function(){
+  ui.showNotesInRes=this.checked;
+  $('#resNotesToggleWrap').classList.toggle('active', ui.showNotesInRes);
+  renderEvents();
+});
 
 $('#quotaInput').addEventListener('change',function(){
   var v=parseInt(this.value,10);
