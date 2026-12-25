@@ -771,18 +771,25 @@ mark{background:var(--yellow-soft);color:inherit;border-radius:3px;padding:0 1px
   </div>
 
   <div class="scope-list">
+    <label class="scope-opt" id="scopeSingleRow">
+      <input type="radio" name="shiftScope" value="single">
+      <div>
+        <div class="so-title">Solo questa settimana</div>
+        <div class="so-sub">Imposta M o P solo su questa settimana, senza toccare le altre</div>
+      </div>
+    </label>
     <label class="scope-opt active" id="scopeForwardRow">
       <input type="radio" name="shiftScope" value="forward" checked>
       <div>
         <div class="so-title">Solo da questa settimana in giù</div>
-        <div class="so-sub">Alterna M ↔ P solo nelle settimane successive, lasciando intatto lo storico precedente</div>
+        <div class="so-sub">Alterna M ↔ P solo nelle settimane successive di quest’anno, lasciando intatto lo storico precedente</div>
       </div>
     </label>
     <label class="scope-opt" id="scopeAllRow">
       <input type="radio" name="shiftScope" value="all">
       <div>
         <div class="so-title">Su tutto l’anno (sopra e sotto)</div>
-        <div class="so-sub">Alterna M ↔ P sia sulle settimane precedenti fino a gennaio sia su quelle successive</div>
+        <div class="so-sub">Alterna M ↔ P su tutte le settimane dell’anno visualizzato (senza uscire dall’anno)</div>
       </div>
     </label>
   </div>
@@ -867,6 +874,37 @@ if(data && typeof data._shifts==='object' && data._shifts!==null && !Array.isArr
   shifts=Object.assign({}, data._shifts, shifts);
   delete data._shifts;
 }
+
+function getShiftKey(y, monKey){
+  return y+':'+monKey;
+}
+function getShift(y, monKey){
+  var sk=getShiftKey(y, monKey);
+  if(shifts[sk]==='M' || shifts[sk]==='P') return shifts[sk];
+  return '';
+}
+function setShift(y, monKey, val){
+  var sk=getShiftKey(y, monKey);
+  if(val==='M' || val==='P') shifts[sk]=val;
+  else delete shifts[sk];
+}
+function migrateLegacyShifts(){
+  var changed=false;
+  Object.keys(shifts).forEach(function(k){
+    if(/^\d{4}-\d{2}-\d{2}$/.test(k)){
+      var v=shifts[k];
+      if(v==='M' || v==='P'){
+        var yr=k.slice(0,4);
+        var nk=yr+':'+k;
+        if(!shifts[nk]) shifts[nk]=v;
+      }
+      delete shifts[k];
+      changed=true;
+    }
+  });
+  if(changed) saveShifts();
+}
+migrateLegacyShifts();
 
 function saveData(){ localStorage.setItem(LS_DATA, JSON.stringify(data)); }
 function saveSettings(){ localStorage.setItem(LS_SET, JSON.stringify(settings)); }
@@ -968,13 +1006,10 @@ function yearHasData(y){
   });
   if(hasDayMod) return true;
 
-  var yPrefix=y+'-';
+  var yPrefix=y+':';
   var hasShiftMod=Object.keys(shifts).some(function(wk){
     if(shifts[wk]!=='M' && shifts[wk]!=='P') return false;
-    if(wk.indexOf(yPrefix)===0) return true;
-    var mon=parseDateKey(wk);
-    var sun=new Date(mon.getFullYear(), mon.getMonth(), mon.getDate()+6);
-    return sun.getFullYear()===y;
+    return wk.indexOf(yPrefix)===0;
   });
   return hasShiftMod;
 }
@@ -994,8 +1029,8 @@ function toast(msg){
 var FLAG_SVG='<svg viewBox="0 0 19 10" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="19" height="10" fill="#fff"/><rect y="0" width="19" height=".77" fill="#B31942"/><rect y="1.54" width="19" height=".77" fill="#B31942"/><rect y="3.08" width="19" height=".77" fill="#B31942"/><rect y="4.62" width="19" height=".77" fill="#B31942"/><rect y="6.15" width="19" height=".77" fill="#B31942"/><rect y="7.69" width="19" height=".77" fill="#B31942"/><rect y="9.23" width="19" height=".77" fill="#B31942"/><rect width="7.6" height="5.39" fill="#0A3161"/><circle cx="1.1" cy=".9" r=".3" fill="#fff"/><circle cx="2.7" cy=".9" r=".3" fill="#fff"/><circle cx="4.3" cy=".9" r=".3" fill="#fff"/><circle cx="5.9" cy=".9" r=".3" fill="#fff"/><circle cx="1.1" cy="2.7" r=".3" fill="#fff"/><circle cx="2.7" cy="2.7" r=".3" fill="#fff"/><circle cx="4.3" cy="2.7" r=".3" fill="#fff"/><circle cx="5.9" cy="2.7" r=".3" fill="#fff"/><circle cx="1.1" cy="4.5" r=".3" fill="#fff"/><circle cx="2.7" cy="4.5" r=".3" fill="#fff"/><circle cx="4.3" cy="4.5" r=".3" fill="#fff"/><circle cx="5.9" cy="4.5" r=".3" fill="#fff"/></svg>';
 
 /* ================= Day & Shift cell renderer ================= */
-function shiftBadgeHTML(monKey){
-  var val=shifts[monKey]||'';
+function shiftBadgeHTML(y, monKey){
+  var val=getShift(y, monKey);
   var cls='shift-badge'+(val==='M'?' m':(val==='P'?' p':''));
   var label=val||'–';
   var title=val==='M'?'Turno Mattina (tocca per modificare)':(val==='P'?'Turno Pomeriggio (tocca per modificare)':'Turno non impostato (tocca per impostare)');
@@ -1036,7 +1071,7 @@ function monthCardHTML(y,m,mini){
     var refDay=Math.max(1, r*7 - off + 1);
     if(refDay>dim) refDay=dim;
     var monKey=mondayKeyOf(y,m,refDay);
-    html+=shiftBadgeHTML(monKey);
+    html+=shiftBadgeHTML(y, monKey);
     for(var c=0;c<7;c++){
       var idx=r*7+c;
       if(idx<off || idx>=off+dim){
@@ -1350,9 +1385,9 @@ function openShiftEditor(monKey){
   var label='Settimana '+mon.getDate()+' '+MESE[mon.getMonth()].slice(0,3)+' – '+sun.getDate()+' '+MESE[sun.getMonth()].slice(0,3)+' '+sun.getFullYear();
   $('#shiftSheetTitle').textContent=label;
 
-  var cur=shifts[monKey]||'M';
-  setPickedShift(cur);
-  $('#btnClearShift').style.display=shifts[monKey]?'':'none';
+  var existing=getShift(ui.year, monKey);
+  setPickedShift(existing||'M');
+  $('#btnClearShift').style.display=existing?'':'none';
   openSheetEl($('#shiftSheet'));
 }
 
@@ -1364,6 +1399,8 @@ function setPickedShift(s){
 
 function updateScopeStyles(){
   var val=(document.querySelector('input[name="shiftScope"]:checked')||{}).value||'forward';
+  var singleRow=$('#scopeSingleRow');
+  if(singleRow) singleRow.classList.toggle('active', val==='single');
   $('#scopeForwardRow').classList.toggle('active', val==='forward');
   $('#scopeAllRow').classList.toggle('active', val==='all');
 }
@@ -1375,40 +1412,49 @@ function applyShiftAlternation(){
   var scope=(document.querySelector('input[name="shiftScope"]:checked')||{}).value||'forward';
 
   var baseDate=parseDateKey(baseMon);
-  var baseYear=baseDate.getFullYear();
-  var endLimit=new Date(baseYear+1, 0, 15);
-  var startLimit=new Date(baseYear, 0, 1);
-  startLimit=mondayOf(startLimit);
+  var targetYear=ui.year; // Isolamento totale: ogni turno appartiene solo all'anno visualizzato
+  var firstWeekMon=mondayOf(new Date(targetYear, 0, 1));
+  var endLimit=new Date(targetYear, 11, 31);
 
-  var cur=new Date(baseDate.getFullYear(), baseDate.getMonth(), baseDate.getDate());
-  var step=0;
-  while(cur<=endLimit){
-    var k=dateToKey(cur);
-    shifts[k]=(step%2===0)?baseShift:(baseShift==='M'?'P':'M');
-    cur.setDate(cur.getDate()+7);
-    step++;
-  }
+  if(scope==='single'){
+    setShift(targetYear, baseMon, baseShift);
+  }else{
+    // Avanti: parte dalla settimana selezionata (anche se iniziata a fine anno precedente) fino al 31 dicembre
+    var cur=new Date(baseDate.getFullYear(), baseDate.getMonth(), baseDate.getDate());
+    var step=0;
+    while(cur<=endLimit){
+      setShift(targetYear, dateToKey(cur), (step%2===0)?baseShift:(baseShift==='M'?'P':'M'));
+      cur.setDate(cur.getDate()+7);
+      step++;
+    }
 
-  if(scope==='all'){
-    var prev=new Date(baseDate.getFullYear(), baseDate.getMonth(), baseDate.getDate()-7);
-    var bStep=1;
-    while(prev>=startLimit){
-      var pk=dateToKey(prev);
-      shifts[pk]=(bStep%2===0)?baseShift:(baseShift==='M'?'P':'M');
-      prev.setDate(prev.getDate()-7);
-      bStep++;
+    // Indietro: solo se "all", fino alla prima riga visibile di gennaio (senza toccare l'anno precedente)
+    if(scope==='all'){
+      var prev=new Date(baseDate.getFullYear(), baseDate.getMonth(), baseDate.getDate()-7);
+      var bStep=1;
+      while(prev>=firstWeekMon){
+        setShift(targetYear, dateToKey(prev), (bStep%2===0)?baseShift:(baseShift==='M'?'P':'M'));
+        prev.setDate(prev.getDate()-7);
+        bStep++;
+      }
     }
   }
 
   saveShifts();
   closeSheet();
   renderAll();
-  toast(scope==='all'?'Turni alternati su tutto l’anno':'Turni alternati da questa settimana in giù');
+  if(scope==='single'){
+    toast('Turno impostato solo su questa settimana');
+  }else if(scope==='all'){
+    toast('Turni alternati su tutto il '+targetYear);
+  }else{
+    toast('Turni alternati da questa settimana in giù ('+targetYear+')');
+  }
 }
 
 function clearSingleShift(){
   if(!ui.editingWeek)return;
-  delete shifts[ui.editingWeek];
+  setShift(ui.year, ui.editingWeek, '');
   saveShifts();
   closeSheet();
   renderAll();
@@ -2049,7 +2095,7 @@ function clearYear(){
   if(!confirm('Eliminare tutti i dati del '+ui.year+'?'))return;
   delete data[ui.year];
   Object.keys(shifts).forEach(function(k){
-    if(k.indexOf(ui.year+'-')===0) delete shifts[k];
+    if(k.indexOf(ui.year+':')===0) delete shifts[k];
   });
   saveData(); saveShifts(); renderAll(); toast('Dati del '+ui.year+' eliminati');
 }
@@ -2100,6 +2146,7 @@ $('#importFile').addEventListener('change',function(){
       delete obj._shifts;
       data=obj;
       shifts=importedShifts;
+      migrateLegacyShifts();
       saveData(); saveShifts(); renderAll(); toast('Backup ripristinato');
     }catch(e){toast('File di backup non valido');}
   };
